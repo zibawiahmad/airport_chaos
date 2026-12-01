@@ -1,0 +1,61 @@
+experiment,variant,n,median_ms,notes
+hash_lookup_hit,alpha=0.25,16384,3.4752,avg probes 1.15 (theory 1.17); 212.1 ns/op
+hash_lookup_miss,alpha=0.25,16384,1.2959,avg probes 1.33 (theory 1.39); 79.1 ns/op
+hash_lookup_hit,alpha=0.50,32768,5.2576,avg probes 1.45 (theory 1.50); 160.4 ns/op
+hash_lookup_miss,alpha=0.50,32768,4.0877,avg probes 2.38 (theory 2.50); 124.7 ns/op
+hash_lookup_hit,alpha=0.75,49152,7.2877,avg probes 2.38 (theory 2.50); 148.3 ns/op
+hash_lookup_miss,alpha=0.75,49152,10.2458,avg probes 8.05 (theory 8.50); 208.5 ns/op
+hash_lookup_hit,alpha=0.90,58982,18.0373,avg probes 5.02 (theory 5.50); 305.8 ns/op
+hash_lookup_miss,alpha=0.90,58982,33.3492,avg probes 43.95 (theory 50.50); 565.4 ns/op
+bst_insert,shuffled,1000,1.6255,height 21 (log2 n = 10.0)
+bst_search,shuffled,1000,0.6772,avg path 11.9 nodes
+bst_insert,sorted,1000,3.0853,height 1000 (log2 n = 10.0)
+bst_search,sorted,1000,2.6617,avg path 500.5 nodes
+bst_insert,shuffled,2000,1.1358,height 25 (log2 n = 11.0)
+bst_search,shuffled,2000,1.0852,avg path 14.0 nodes
+bst_insert,sorted,2000,7.3562,height 2000 (log2 n = 11.0)
+bst_search,sorted,2000,7.3953,avg path 1000.5 nodes
+bst_insert,shuffled,4000,2.0826,height 33 (log2 n = 12.0)
+bst_search,shuffled,4000,2.0273,avg path 14.9 nodes
+bst_insert,sorted,4000,29.9345,height 4000 (log2 n = 12.0)
+bst_search,sorted,4000,31.1101,avg path 2000.5 nodes
+bst_insert,shuffled,8000,2.1467,height 31 (log2 n = 13.0)
+bst_search,shuffled,8000,2.3059,avg path 16.3 nodes
+bst_insert,sorted,8000,119.5977,height 8000 (log2 n = 13.0)
+bst_search,sorted,8000,121.5298,avg path 4000.5 nodes
+sort_priority,counting sort,10000,1.0136,O(n+k); k=3
+sort_priority,merge sort,10000,1.7046,O(n log n)
+sort_id,radix (characters),10000,2.4121,O(L(n+sigma))
+sort_id,radix (numeric key),10000,1.8956,8-bit digits
+sort_id,merge sort,10000,3.9197,O(n log n) string compares
+sort_priority,counting sort,100000,5.8825,O(n+k); k=3
+sort_priority,merge sort,100000,21.0219,O(n log n)
+sort_id,radix (characters),100000,21.0802,O(L(n+sigma))
+sort_id,radix (numeric key),100000,18.6341,8-bit digits
+sort_id,merge sort,100000,50.0143,O(n log n) string compares
+sort_priority,counting sort,500000,30.2622,O(n+k); k=3
+sort_priority,merge sort,500000,453.1473,O(n log n)
+sort_id,radix (characters),500000,370.7395,O(L(n+sigma))
+sort_id,radix (numeric key),500000,135.4759,8-bit digits
+sort_id,merge sort,500000,1079.4631,O(n log n) string compares
+matmul,classical,16,0.0819,O(n^3)
+matmul,strassen cutoff=1,16,0.8016,padded 16; correct
+matmul,strassen cutoff=16,16,0.0095,padded 16; correct
+matmul,strassen cutoff=64,16,0.0085,padded 16; correct
+matmul,classical,32,0.0166,O(n^3)
+matmul,strassen cutoff=1,32,3.4390,padded 32; correct
+matmul,strassen cutoff=16,32,0.0589,padded 32; correct
+matmul,strassen cutoff=64,32,0.0314,padded 32; correct
+matmul,classical,64,0.1530,O(n^3)
+matmul,strassen cutoff=1,64,27.0267,padded 64; correct
+matmul,strassen cutoff=16,64,0.2976,padded 64; correct
+matmul,strassen cutoff=64,64,0.1950,padded 64; correct
+matmul,classical,100,0.4958,O(n^3)
+matmul,strassen cutoff=16,100,3.6974,padded 128; correct
+matmul,strassen cutoff=64,100,1.1056,padded 128; correct
+matmul,classical,128,0.9695,O(n^3)
+matmul,strassen cutoff=16,128,2.2910,padded 128; correct
+matmul,strassen cutoff=64,128,1.3084,padded 128; correct
+matmul,classical,256,7.5757,O(n^3)
+matmul,strassen cutoff=16,256,25.7363,padded 256; correct
+matmul,strassen cutoff=64,256,13.4084,padded 256; correct

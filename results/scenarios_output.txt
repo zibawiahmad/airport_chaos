@@ -1,0 +1,207 @@
+################ scenarios/scenario_A_runway_closure.txt
+# Scenario A - RUNWAY_CLOSURE R1 09:00-11:00 (fresh load)
+
+> LOAD data/airport_flights.csv
+LOAD: rows=1000 loaded=1000 rejected=0
+
+> STATS
+=== STATS data/airport_flights.csv ===
+Flights in registry: 1000  (SCHEDULED=1000, DELAYED=0, CANCELLED=0)  total delay=0 min
+  Runway R1   active= 200  BST height= 16  root=AC10190@22:03
+  Runway R2   active= 200  BST height= 15  root=F910398@22:59
+  Runway R3   active= 200  BST height= 14  root=B610505@12:08
+  Runway R4   active= 200  BST height= 16  root=NK10727@14:42
+  Runway R5   active= 200  BST height= 14  root=DL10872@08:17
+Hash registry: n=1000  m=2048  tombstones=0  load=0.488  p=1000000007  a=357817588  b=749967999
+  insert collisions=329  avg insert probes=1.605  lookups=1000  avg lookup probes=1.608  resizes=7  longest cluster=11
+Registry/BST consistency: OK
+
+> LIST_RUNWAY R1 "2026-11-27 08:50" "2026-11-27 11:00"
+Runway R1 starts in [2026-11-27 08:50, 2026-11-27 11:00): 19 active flight(s)
+  NK10077  NK  BOS->MIA R1 [2026-11-27 08:52, 08:57) p2 SCHEDULED
+  F910078  F9  MIA->PHX R1 [2026-11-27 08:59, 09:04) p3 SCHEDULED
+  BA10079  BA  ORD->BOS R1 [2026-11-27 09:06, 09:11) p1 SCHEDULED
+  AC10080  AC  SEA->DEN R1 [2026-11-27 09:13, 09:18) p2 SCHEDULED
+  AA10081  AA  SEA->DEN R1 [2026-11-27 09:20, 09:25) p1 SCHEDULED
+  DL10082  DL  PHX->LAS R1 [2026-11-27 09:27, 09:32) p1 SCHEDULED
+  UA10083  UA  SEA->IAD R1 [2026-11-27 09:34, 09:39) p3 SCHEDULED
+  WN10084  WN  DEN->SEA R1 [2026-11-27 09:41, 09:46) p1 SCHEDULED
+  B610085  B6  ORD->DEN R1 [2026-11-27 09:48, 09:53) p2 SCHEDULED
+  AS10086  AS  DFW->CLT R1 [2026-11-27 09:55, 10:00) p1 SCHEDULED
+  NK10087  NK  JFK->ATL R1 [2026-11-27 10:02, 10:07) p3 SCHEDULED
+  F910088  F9  BOS->PHX R1 [2026-11-27 10:09, 10:14) p3 SCHEDULED
+  BA10089  BA  LAS->IAD R1 [2026-11-27 10:16, 10:21) p2 SCHEDULED
+  AC10090  AC  LAX->MIA R1 [2026-11-27 10:23, 10:28) p2 SCHEDULED
+  AA10091  AA  PHX->LAX R1 [2026-11-27 10:30, 10:35) p3 SCHEDULED
+  DL10092  DL  BOS->DFW R1 [2026-11-27 10:37, 10:42) p1 SCHEDULED
+  UA10093  UA  BOS->ORD R1 [2026-11-27 10:44, 10:49) p1 SCHEDULED
+  WN10094  WN  SFO->PHX R1 [2026-11-27 10:51, 10:56) p2 SCHEDULED
+  B610095  B6  JFK->LAX R1 [2026-11-27 10:58, 11:03) p1 SCHEDULED
+
+> RUNWAY_CLOSURE R1 "2026-11-27 09:00" "2026-11-27 11:00"
+=== RUNWAY_CLOSURE R1 [2026-11-27 09:00, 2026-11-27 11:00) ===
+  Affected IDs (18): F910078, BA10079, AC10080, AA10081, DL10082, UA10083, WN10084, B610085, AS10086, NK10087, F910088, BA10089, AC10090, AA10091, DL10092, UA10093, WN10094, B610095
+  Processing order: BA10079, AA10081, DL10082, WN10084, AS10086, DL10092, UA10093, B610095, AC10080, B610085, BA10089, AC10090, WN10094, F910078, UA10083, NK10087, F910088, AA10091
+  FLIGHT    PRI RWY  OLD [start-end)   NEW [start-end)   OLD STAT   NEW STAT    DELAY  NOTE
+  BA10079   1   R1   11-27 09:06-09:11 11-27 11:00-11:05 SCHEDULED  DELAYED       114  moved after 1 candidate slot(s)
+  AA10081   1   R1   11-27 09:20-09:25 --                SCHEDULED  CANCELLED       -  no slot within 120 min (5 tried)
+  DL10082   1   R1   11-27 09:27-09:32 --                SCHEDULED  CANCELLED       -  no slot within 120 min (6 tried)
+  WN10084   1   R1   11-27 09:41-09:46 --                SCHEDULED  CANCELLED       -  no slot within 120 min (9 tried)
+  AS10086   1   R1   11-27 09:55-10:00 --                SCHEDULED  CANCELLED       -  no slot within 120 min (12 tried)
+  DL10092   1   R1   11-27 10:37-10:42 --                SCHEDULED  CANCELLED       -  no slot within 120 min (20 tried)
+  UA10093   1   R1   11-27 10:44-10:49 --                SCHEDULED  CANCELLED       -  no slot within 120 min (21 tried)
+  B610095   1   R1   11-27 10:58-11:03 --                SCHEDULED  CANCELLED       -  no slot within 120 min (24 tried)
+  AC10080   2   R1   11-27 09:13-09:18 --                SCHEDULED  CANCELLED       -  no slot within 120 min (3 tried)
+  B610085   2   R1   11-27 09:48-09:53 --                SCHEDULED  CANCELLED       -  no slot within 120 min (10 tried)
+  BA10089   2   R1   11-27 10:16-10:21 --                SCHEDULED  CANCELLED       -  no slot within 120 min (16 tried)
+  AC10090   2   R1   11-27 10:23-10:28 --                SCHEDULED  CANCELLED       -  no slot within 120 min (17 tried)
+  WN10094   2   R1   11-27 10:51-10:56 --                SCHEDULED  CANCELLED       -  no slot within 120 min (23 tried)
+  F910078   3   R1   11-27 08:59-09:04 --                SCHEDULED  CANCELLED       -  no slot within 120 min (0 tried)
+  UA10083   3   R1   11-27 09:34-09:39 --                SCHEDULED  CANCELLED       -  no slot within 120 min (7 tried)
+  NK10087   3   R1   11-27 10:02-10:07 --                SCHEDULED  CANCELLED       -  no slot within 120 min (13 tried)
+  F910088   3   R1   11-27 10:09-10:14 --                SCHEDULED  CANCELLED       -  no slot within 120 min (14 tried)
+  AA10091   3   R1   11-27 10:30-10:35 --                SCHEDULED  CANCELLED       -  no slot within 120 min (19 tried)
+  TOTALS: affected=18  delayed=1  cancelled=17  total delay minutes=114
+  Registry/BST consistency after closure: OK
+
+> STATS
+=== STATS data/airport_flights.csv ===
+Flights in registry: 1000  (SCHEDULED=982, DELAYED=1, CANCELLED=17)  total delay=114 min
+  Runway R1   active= 183  BST height= 16  root=AC10190@22:03
+  Runway R2   active= 200  BST height= 15  root=F910398@22:59
+  Runway R3   active= 200  BST height= 14  root=B610505@12:08
+  Runway R4   active= 200  BST height= 16  root=NK10727@14:42
+  Runway R5   active= 200  BST height= 14  root=DL10872@08:17
+  Closure: R1 [2026-11-27 09:00, 2026-11-27 11:00)
+Hash registry: n=1000  m=2048  tombstones=0  load=0.488  p=1000000007  a=357817588  b=749967999
+  insert collisions=329  avg insert probes=1.605  lookups=2000  avg lookup probes=1.487  resizes=7  longest cluster=11
+Registry/BST consistency: OK
+
+> ANALYZE
+=== ANALYZE: disruption load per 5-minute bucket on 2026-11-27 ===
+  buckets=288  disrupted flights=18
+  non-zero buckets: b107(08:55)=1 b109(09:05)=1 b110(09:10)=1 b112(09:20)=1 b113(09:25)=1 b114(09:30)=1 b116(09:40)=1 b117(09:45)=1 b119(09:55)=1 b120(10:00)=1 b121(10:05)=1 b123(10:15)=1 b124(10:20)=1 b126(10:30)=1 b127(10:35)=1 b128(10:40)=1 b130(10:50)=1 b131(10:55)=1
+  Divide & conquer : buckets 107..131  = [2026-11-27 08:55, 2026-11-27 11:00)  total load = 18
+  O(n^2) reference : [107..131] sum=18   -> MATCH
+  time: D&C 744.0 us, brute force 7334.2 us  (T(n)=2T(n/2)+O(n) => O(n log n))
+  Tie rule (both algorithms): larger sum, then shorter range, then earlier start.
+################ scenarios/scenario_B_emergency_insert.txt
+# Scenario B - EMERGENCY_INSERT EM90001 (fresh load)
+
+> LOAD data/airport_flights.csv
+LOAD: rows=1000 loaded=1000 rejected=0
+
+> CHECK_CONFLICT R1 "2026-11-27 09:00" "2026-11-27 09:05"
+CONFLICT on R1 for [2026-11-27 09:00, 2026-11-27 09:05): F910078
+  F910078  F9  MIA->PHX R1 [2026-11-27 08:59, 09:04) p3 SCHEDULED
+# 1) report only (no ACCEPT): conflicts + earliest feasible later slot, nothing inserted
+
+> EMERGENCY_INSERT EM90001 EM JFK BOS R1 "2026-11-27 09:00" "2026-11-27 09:05" 1
+=== EMERGENCY_INSERT EM90001 on R1 requested [2026-11-27 09:00, 09:05) priority 1 ===
+  CONFLICT: requested interval overlaps F910078
+    F910078  F9  MIA->PHX R1 [2026-11-27 08:59, 09:04) p3 SCHEDULED
+  Earliest feasible later slot (5-min steps, existing flights NOT moved): [2026-11-27 23:20, 23:25)  (+860 min)
+  NOT inserted (add ACCEPT to the command to insert at the offered slot).
+  Registry/BST consistency: OK
+# 2) operator accepts the offered slot
+
+> EMERGENCY_INSERT EM90001 EM JFK BOS R1 "2026-11-27 09:00" "2026-11-27 09:05" 1 ACCEPT
+=== EMERGENCY_INSERT EM90001 on R1 requested [2026-11-27 09:00, 09:05) priority 1 ===
+  CONFLICT: requested interval overlaps F910078
+    F910078  F9  MIA->PHX R1 [2026-11-27 08:59, 09:04) p3 SCHEDULED
+  Earliest feasible later slot (5-min steps, existing flights NOT moved): [2026-11-27 23:20, 23:25)  (+860 min)
+  INSERTED: EM90001  EM  JFK->BOS R1 [2026-11-27 23:20, 23:25) p1 SCHEDULED
+  Registry/BST consistency: OK
+
+> FIND EM90001
+FOUND (1 probe(s)): EM90001  EM  JFK->BOS R1 [2026-11-27 23:20, 23:25) p1 SCHEDULED
+
+> STATS
+=== STATS data/airport_flights.csv ===
+Flights in registry: 1001  (SCHEDULED=1001, DELAYED=0, CANCELLED=0)  total delay=0 min
+  Runway R1   active= 201  BST height= 16  root=AC10190@22:03
+  Runway R2   active= 200  BST height= 15  root=F910398@22:59
+  Runway R3   active= 200  BST height= 14  root=B610505@12:08
+  Runway R4   active= 200  BST height= 16  root=NK10727@14:42
+  Runway R5   active= 200  BST height= 14  root=DL10872@08:17
+Hash registry: n=1001  m=2048  tombstones=0  load=0.489  p=1000000007  a=357817588  b=749967999
+  insert collisions=329  avg insert probes=1.604  lookups=3005  avg lookup probes=1.445  resizes=7  longest cluster=11
+Registry/BST consistency: OK
+################ scenarios/scenario_C_mass_cancel.txt
+# Scenario C - MASS_CANCEL 14:00-15:00 on all runways (fresh load)
+
+> LOAD data/airport_flights.csv
+LOAD: rows=1000 loaded=1000 rejected=0
+
+> MASS_CANCEL "2026-11-27 14:00" "2026-11-27 15:00"
+=== MASS_CANCEL [2026-11-27 14:00, 2026-11-27 15:00) all runways ===
+  Cancelled IDs (45): AA10121, DL10122, UA10123, WN10124, B610125, AS10126, NK10127, F910128, BA10129, AA10321, DL10322, UA10323, WN10324, B610325, AS10326, NK10327, F910328, BA10329, AA10521, DL10522, UA10523, WN10524, B610525, AS10526, NK10527, F910528, BA10529, AA10721, DL10722, UA10723, WN10724, B610725, AS10726, NK10727, F910728, BA10729, AA10921, DL10922, UA10923, WN10924, B610925, AS10926, NK10927, F910928, BA10929
+  FLIGHT    PRI RWY  OLD [start-end)   NEW [start-end)   OLD STAT   NEW STAT    DELAY  NOTE
+  AA10121   3   R1   11-27 14:00-14:05 --                SCHEDULED  CANCELLED       -  start in window
+  DL10122   2   R1   11-27 14:07-14:12 --                SCHEDULED  CANCELLED       -  start in window
+  UA10123   2   R1   11-27 14:14-14:19 --                SCHEDULED  CANCELLED       -  start in window
+  WN10124   2   R1   11-27 14:21-14:26 --                SCHEDULED  CANCELLED       -  start in window
+  B610125   2   R1   11-27 14:28-14:33 --                SCHEDULED  CANCELLED       -  start in window
+  AS10126   3   R1   11-27 14:35-14:40 --                SCHEDULED  CANCELLED       -  start in window
+  NK10127   3   R1   11-27 14:42-14:47 --                SCHEDULED  CANCELLED       -  start in window
+  F910128   1   R1   11-27 14:49-14:54 --                SCHEDULED  CANCELLED       -  start in window
+  BA10129   3   R1   11-27 14:56-15:01 --                SCHEDULED  CANCELLED       -  start in window
+  AA10321   2   R2   11-27 14:00-14:05 --                SCHEDULED  CANCELLED       -  start in window
+  DL10322   3   R2   11-27 14:07-14:12 --                SCHEDULED  CANCELLED       -  start in window
+  UA10323   1   R2   11-27 14:14-14:19 --                SCHEDULED  CANCELLED       -  start in window
+  WN10324   2   R2   11-27 14:21-14:26 --                SCHEDULED  CANCELLED       -  start in window
+  B610325   2   R2   11-27 14:28-14:33 --                SCHEDULED  CANCELLED       -  start in window
+  AS10326   3   R2   11-27 14:35-14:40 --                SCHEDULED  CANCELLED       -  start in window
+  NK10327   1   R2   11-27 14:42-14:47 --                SCHEDULED  CANCELLED       -  start in window
+  F910328   3   R2   11-27 14:49-14:54 --                SCHEDULED  CANCELLED       -  start in window
+  BA10329   3   R2   11-27 14:56-15:01 --                SCHEDULED  CANCELLED       -  start in window
+  AA10521   2   R3   11-27 14:00-14:05 --                SCHEDULED  CANCELLED       -  start in window
+  DL10522   3   R3   11-27 14:07-14:12 --                SCHEDULED  CANCELLED       -  start in window
+  UA10523   1   R3   11-27 14:14-14:19 --                SCHEDULED  CANCELLED       -  start in window
+  WN10524   2   R3   11-27 14:21-14:26 --                SCHEDULED  CANCELLED       -  start in window
+  B610525   3   R3   11-27 14:28-14:33 --                SCHEDULED  CANCELLED       -  start in window
+  AS10526   2   R3   11-27 14:35-14:40 --                SCHEDULED  CANCELLED       -  start in window
+  NK10527   2   R3   11-27 14:42-14:47 --                SCHEDULED  CANCELLED       -  start in window
+  F910528   1   R3   11-27 14:49-14:54 --                SCHEDULED  CANCELLED       -  start in window
+  BA10529   3   R3   11-27 14:56-15:01 --                SCHEDULED  CANCELLED       -  start in window
+  AA10721   1   R4   11-27 14:00-14:05 --                SCHEDULED  CANCELLED       -  start in window
+  DL10722   2   R4   11-27 14:07-14:12 --                SCHEDULED  CANCELLED       -  start in window
+  UA10723   1   R4   11-27 14:14-14:19 --                SCHEDULED  CANCELLED       -  start in window
+  WN10724   1   R4   11-27 14:21-14:26 --                SCHEDULED  CANCELLED       -  start in window
+  B610725   3   R4   11-27 14:28-14:33 --                SCHEDULED  CANCELLED       -  start in window
+  AS10726   2   R4   11-27 14:35-14:40 --                SCHEDULED  CANCELLED       -  start in window
+  NK10727   1   R4   11-27 14:42-14:47 --                SCHEDULED  CANCELLED       -  start in window
+  F910728   2   R4   11-27 14:49-14:54 --                SCHEDULED  CANCELLED       -  start in window
+  BA10729   1   R4   11-27 14:56-15:01 --                SCHEDULED  CANCELLED       -  start in window
+  AA10921   1   R5   11-27 14:00-14:05 --                SCHEDULED  CANCELLED       -  start in window
+  DL10922   1   R5   11-27 14:07-14:12 --                SCHEDULED  CANCELLED       -  start in window
+  UA10923   1   R5   11-27 14:14-14:19 --                SCHEDULED  CANCELLED       -  start in window
+  WN10924   2   R5   11-27 14:21-14:26 --                SCHEDULED  CANCELLED       -  start in window
+  B610925   2   R5   11-27 14:28-14:33 --                SCHEDULED  CANCELLED       -  start in window
+  AS10926   1   R5   11-27 14:35-14:40 --                SCHEDULED  CANCELLED       -  start in window
+  NK10927   3   R5   11-27 14:42-14:47 --                SCHEDULED  CANCELLED       -  start in window
+  F910928   3   R5   11-27 14:49-14:54 --                SCHEDULED  CANCELLED       -  start in window
+  BA10929   3   R5   11-27 14:56-15:01 --                SCHEDULED  CANCELLED       -  start in window
+  TOTALS: affected=45  delayed=0  cancelled=45  total delay minutes=0
+  Registry/BST consistency after mass cancel: OK
+
+> STATS
+=== STATS data/airport_flights.csv ===
+Flights in registry: 1000  (SCHEDULED=955, DELAYED=0, CANCELLED=45)  total delay=0 min
+  Runway R1   active= 191  BST height= 15  root=AC10190@22:03
+  Runway R2   active= 191  BST height= 15  root=F910398@22:59
+  Runway R3   active= 191  BST height= 14  root=B610505@12:08
+  Runway R4   active= 191  BST height= 16  root=AC10730@15:03
+  Runway R5   active= 191  BST height= 14  root=DL10872@08:17
+Hash registry: n=1000  m=2048  tombstones=0  load=0.488  p=1000000007  a=357817588  b=749967999
+  insert collisions=329  avg insert probes=1.605  lookups=2000  avg lookup probes=1.487  resizes=7  longest cluster=11
+Registry/BST consistency: OK
+
+> ANALYZE
+=== ANALYZE: disruption load per 5-minute bucket on 2026-11-27 ===
+  buckets=288  disrupted flights=45
+  non-zero buckets: b168(14:00)=5 b169(14:05)=5 b170(14:10)=5 b172(14:20)=5 b173(14:25)=5 b175(14:35)=5 b176(14:40)=5 b177(14:45)=5 b179(14:55)=5
+  Divide & conquer : buckets 168..179  = [2026-11-27 14:00, 2026-11-27 15:00)  total load = 45
+  O(n^2) reference : [168..179] sum=45   -> MATCH
+  time: D&C 1910.1 us, brute force 3975.1 us  (T(n)=2T(n/2)+O(n) => O(n log n))
+  Tie rule (both algorithms): larger sum, then shorter range, then earlier start.

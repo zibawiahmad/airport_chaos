@@ -1,0 +1,20 @@
+=== AUTOMATED TESTS ===
+  PASS  01 CSV parsing: official file = 1000 flights, 200 per runway
+  PASS  02 duplicate IDs rejected (CSV + ADD)
+  PASS  03 malformed timestamps / bad fields rejected
+  PASS  04 hash: collisions, tombstones, rehash/resize
+  PASS  05 BST root deletion (two children) + leaf/one-child
+  PASS  06 predecessor / successor / range search
+  PASS  07 exact-boundary non-overlap [s,e) and cross-runway independence
+  PASS  08 conflict insertion refused, nothing changes
+  PASS  09 Scenario A RUNWAY_CLOSURE R1 09:00-11:00 (fresh load)
+  PASS  10 Scenario B EMERGENCY_INSERT EM90001 R1 09:00 (fresh load)
+  PASS  11 Scenario C MASS_CANCEL 14:00-15:00 (fresh load)
+  PASS  12 fresh-load regression: each scenario then LOAD restores the original state
+  PASS  13 sorting: counting sort stable, radix sorts exact
+  PASS  14 maximum subarray: D&C equals O(n^2) reference (random, all-zero, negatives, empty)
+  PASS  15 Strassen = classical on odd/even sizes and the OD matrix
+  PASS  16 FKS perfect hashing: all 20 present, absent keys rejected, O(n) space
+  PASS  17 registry/BST consistency after a mixed sequence of updates
+  PASS  18 closure blocks later use of the closed window
+=== 18 passed, 0 failed ===

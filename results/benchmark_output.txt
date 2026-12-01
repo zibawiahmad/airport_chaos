@@ -1,0 +1,71 @@
+=== BENCHMARK (median of 5 runs after warm-up) ===
+Environment: Java 21.0.13.0.3, Linux amd64, 2 cores, max heap 1536 MB
+
+-- Hash lookups vs load factor (m = 65536 fixed, no resize, linear probing) --
+hash_lookup_hit        alpha=0.25                   n=16384         3.475 ms  avg probes 1.15 (theory 1.17), 212.1 ns/op
+hash_lookup_miss       alpha=0.25                   n=16384         1.296 ms  avg probes 1.33 (theory 1.39), 79.1 ns/op
+hash_lookup_hit        alpha=0.50                   n=32768         5.258 ms  avg probes 1.45 (theory 1.50), 160.4 ns/op
+hash_lookup_miss       alpha=0.50                   n=32768         4.088 ms  avg probes 2.38 (theory 2.50), 124.7 ns/op
+hash_lookup_hit        alpha=0.75                   n=49152         7.288 ms  avg probes 2.38 (theory 2.50), 148.3 ns/op
+hash_lookup_miss       alpha=0.75                   n=49152        10.246 ms  avg probes 8.05 (theory 8.50), 208.5 ns/op
+hash_lookup_hit        alpha=0.90                   n=58982        18.037 ms  avg probes 5.02 (theory 5.50), 305.8 ns/op
+hash_lookup_miss       alpha=0.90                   n=58982        33.349 ms  avg probes 43.95 (theory 50.50), 565.4 ns/op
+
+-- BST insertion/search: shuffled vs sorted keys (unbalanced BST) --
+bst_insert             shuffled                     n=1000          1.626 ms  height 21 (log2 n = 10.0)
+bst_search             shuffled                     n=1000          0.677 ms  avg path 11.9 nodes
+bst_insert             sorted                       n=1000          3.085 ms  height 1000 (log2 n = 10.0)
+bst_search             sorted                       n=1000          2.662 ms  avg path 500.5 nodes
+bst_insert             shuffled                     n=2000          1.136 ms  height 25 (log2 n = 11.0)
+bst_search             shuffled                     n=2000          1.085 ms  avg path 14.0 nodes
+bst_insert             sorted                       n=2000          7.356 ms  height 2000 (log2 n = 11.0)
+bst_search             sorted                       n=2000          7.395 ms  avg path 1000.5 nodes
+bst_insert             shuffled                     n=4000          2.083 ms  height 33 (log2 n = 12.0)
+bst_search             shuffled                     n=4000          2.027 ms  avg path 14.9 nodes
+bst_insert             sorted                       n=4000         29.935 ms  height 4000 (log2 n = 12.0)
+bst_search             sorted                       n=4000         31.110 ms  avg path 2000.5 nodes
+bst_insert             shuffled                     n=8000          2.147 ms  height 31 (log2 n = 13.0)
+bst_search             shuffled                     n=8000          2.306 ms  avg path 16.3 nodes
+bst_insert             sorted                       n=8000        119.598 ms  height 8000 (log2 n = 13.0)
+bst_search             sorted                       n=8000        121.530 ms  avg path 4000.5 nodes
+
+-- Counting/radix sort vs our merge sort (comparison baseline) --
+sort_priority          counting sort                n=10000         1.014 ms  O(n+k), k=3
+sort_priority          merge sort                   n=10000         1.705 ms  O(n log n)
+sort_id                radix (characters)           n=10000         2.412 ms  O(L(n+sigma))
+sort_id                radix (numeric key)          n=10000         1.896 ms  8-bit digits
+sort_id                merge sort                   n=10000         3.920 ms  O(n log n) string compares
+sort_priority          counting sort                n=100000        5.882 ms  O(n+k), k=3
+sort_priority          merge sort                   n=100000       21.022 ms  O(n log n)
+sort_id                radix (characters)           n=100000       21.080 ms  O(L(n+sigma))
+sort_id                radix (numeric key)          n=100000       18.634 ms  8-bit digits
+sort_id                merge sort                   n=100000       50.014 ms  O(n log n) string compares
+sort_priority          counting sort                n=500000       30.262 ms  O(n+k), k=3
+sort_priority          merge sort                   n=500000      453.147 ms  O(n log n)
+sort_id                radix (characters)           n=500000      370.740 ms  O(L(n+sigma))
+sort_id                radix (numeric key)          n=500000      135.476 ms  8-bit digits
+sort_id                merge sort                   n=500000     1079.463 ms  O(n log n) string compares
+
+-- Classical vs Strassen matrix multiplication --
+matmul                 classical                    n=16            0.082 ms  O(n^3)
+matmul                 strassen cutoff=1            n=16            0.802 ms  padded 16, correct
+matmul                 strassen cutoff=16           n=16            0.010 ms  padded 16, correct
+matmul                 strassen cutoff=64           n=16            0.009 ms  padded 16, correct
+matmul                 classical                    n=32            0.017 ms  O(n^3)
+matmul                 strassen cutoff=1            n=32            3.439 ms  padded 32, correct
+matmul                 strassen cutoff=16           n=32            0.059 ms  padded 32, correct
+matmul                 strassen cutoff=64           n=32            0.031 ms  padded 32, correct
+matmul                 classical                    n=64            0.153 ms  O(n^3)
+matmul                 strassen cutoff=1            n=64           27.027 ms  padded 64, correct
+matmul                 strassen cutoff=16           n=64            0.298 ms  padded 64, correct
+matmul                 strassen cutoff=64           n=64            0.195 ms  padded 64, correct
+matmul                 classical                    n=100           0.496 ms  O(n^3)
+matmul                 strassen cutoff=16           n=100           3.697 ms  padded 128, correct
+matmul                 strassen cutoff=64           n=100           1.106 ms  padded 128, correct
+matmul                 classical                    n=128           0.970 ms  O(n^3)
+matmul                 strassen cutoff=16           n=128           2.291 ms  padded 128, correct
+matmul                 strassen cutoff=64           n=128           1.308 ms  padded 128, correct
+matmul                 classical                    n=256           7.576 ms  O(n^3)
+matmul                 strassen cutoff=16           n=256          25.736 ms  padded 256, correct
+matmul                 strassen cutoff=64           n=256          13.408 ms  padded 256, correct
+(results written to results/benchmarks.csv)

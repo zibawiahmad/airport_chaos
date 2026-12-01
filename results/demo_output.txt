@@ -1,0 +1,203 @@
+# Walk-through of every module (good for the interview)
+
+> LOAD data/airport_flights.csv
+LOAD: rows=1000 loaded=1000 rejected=0
+
+> STATS
+=== STATS data/airport_flights.csv ===
+Flights in registry: 1000  (SCHEDULED=1000, DELAYED=0, CANCELLED=0)  total delay=0 min
+  Runway R1   active= 200  BST height= 16  root=AC10190@22:03
+  Runway R2   active= 200  BST height= 15  root=F910398@22:59
+  Runway R3   active= 200  BST height= 14  root=B610505@12:08
+  Runway R4   active= 200  BST height= 16  root=NK10727@14:42
+  Runway R5   active= 200  BST height= 14  root=DL10872@08:17
+Hash registry: n=1000  m=2048  tombstones=0  load=0.488  p=1000000007  a=357817588  b=749967999
+  insert collisions=329  avg insert probes=1.605  lookups=1000  avg lookup probes=1.608  resizes=7  longest cluster=11
+Registry/BST consistency: OK
+
+> TRACE ON
+TRACE ON
+
+> FIND B610505
+  [TRACE] hash FIND B610505 home=416 probes: 416(DL10872) 417(NK10517) 418(B610505) -> found at 418
+FOUND (3 probe(s)): B610505  B6  ATL->DEN R3 [2026-11-27 12:08, 12:13) p3 SCHEDULED
+
+> FIND NOPE123
+  [TRACE] hash FIND NOPE123 home=214 probes: 214(empty) -> NOT FOUND
+NOT FOUND: NOPE123 (1 probe(s))
+
+> PREDSUCC R1 "2026-11-27 09:00"
+Predecessor of 2026-11-27 09:00 on R1: F910078  F9  MIA->PHX R1 [2026-11-27 08:59, 09:04) p3 SCHEDULED
+Successor   of 2026-11-27 09:00 on R1: BA10079  BA  ORD->BOS R1 [2026-11-27 09:06, 09:11) p1 SCHEDULED
+
+> CHECK_CONFLICT R1 "2026-11-27 09:05" "2026-11-27 09:06"
+  [TRACE] BST[R1] CHECK [09:05,09:06) predecessor=F910078@08:59 ends 09:04 successor=BA10079@09:06
+NO CONFLICT on R1 for [2026-11-27 09:05, 2026-11-27 09:06)
+
+> CHECK_CONFLICT R1 "2026-11-27 08:54" "2026-11-27 08:59"
+  [TRACE] BST[R1] CHECK [08:54,08:59) predecessor=NK10077@08:52 ends 08:57 successor=F910078@08:59
+CONFLICT on R1 for [2026-11-27 08:54, 2026-11-27 08:59): NK10077
+  NK10077  NK  BOS->MIA R1 [2026-11-27 08:52, 08:57) p2 SCHEDULED
+
+> CHECK_CONFLICT R2 "2026-11-27 09:00" "2026-11-27 09:05"
+  [TRACE] BST[R2] CHECK [09:00,09:05) predecessor=F910278@08:59 ends 09:04 successor=BA10279@09:06
+CONFLICT on R2 for [2026-11-27 09:00, 2026-11-27 09:05): F910278
+  F910278  F9  JFK->ATL R2 [2026-11-27 08:59, 09:04) p3 SCHEDULED
+
+> TRACE OFF
+TRACE OFF
+
+> ADD TEST01 AA JFK BOS R1 "2026-11-27 23:30" "2026-11-27 23:35" 2
+ADDED TEST01   AA  JFK->BOS R1 [2026-11-27 23:30, 23:35) p2 SCHEDULED
+
+> ADD TEST01 AA JFK BOS R2 "2026-11-27 23:30" "2026-11-27 23:35" 2
+ERROR: duplicate flight_id TEST01
+
+> RESCHEDULE TEST01 "2026-11-27 23:40"
+RESCHEDULED TEST01: [2026-11-27 23:30, 23:35) SCHEDULED -> [2026-11-27 23:40, 23:45) DELAYED
+
+> CANCEL TEST01
+CANCELLED TEST01 (was DELAYED [2026-11-27 23:40, 23:45)); removed from BST R1, kept in registry
+
+> FIND TEST01
+FOUND (2 probe(s)): TEST01   AA  JFK->BOS R1 [2026-11-27 23:40, 23:45) p2 CANCELLED
+  original slot [2026-11-27 23:30, 23:35), delay 10 min
+
+> STABILITY_DEMO
+=== STABILITY DEMO: counting sort by priority on the first 10 flights ===
+  input : B610505(p3,#0) DL10872(p1,#1) AC10190(p3,#2) AC10460(p3,#3) WN10084(p1,#4) UA10453(p3,#5) B610545(p2,#6) AA10841(p1,#7) NK10727(p1,#8) F910398(p1,#9) 
+  output: DL10872(p1,#1) WN10084(p1,#4) AA10841(p1,#7) NK10727(p1,#8) F910398(p1,#9) B610545(p2,#6) B610505(p3,#0) AC10190(p3,#2) AC10460(p3,#3) UA10453(p3,#5) 
+  Within each priority the input positions (#) stay increasing => the sort is STABLE: verified
+
+> SORT_PRIORITY 10
+=== SORT_PRIORITY (stable counting sort, all 1001 registry flights in load order) ===
+  counts: p1=349 p2=315 p3=337
+     1. DL10872  DL  PHX->CLT R5 [2026-11-27 08:17, 08:22) p1 SCHEDULED (input position 1)
+     2. WN10084  WN  DEN->SEA R1 [2026-11-27 09:41, 09:46) p1 SCHEDULED (input position 4)
+     3. AA10841  AA  PHX->DEN R5 [2026-11-27 04:40, 04:45) p1 SCHEDULED (input position 7)
+     4. NK10727  NK  ATL->SEA R4 [2026-11-27 14:42, 14:47) p1 SCHEDULED (input position 8)
+     5. F910398  F9  LAX->LAS R2 [2026-11-27 22:59, 23:04) p1 SCHEDULED (input position 9)
+     6. AC10840  AC  LAS->SFO R5 [2026-11-27 04:33, 04:38) p1 SCHEDULED (input position 12)
+     7. AS10076  AS  MIA->IAD R1 [2026-11-27 08:45, 08:50) p1 SCHEDULED (input position 22)
+     8. UA10643  UA  JFK->LAX R4 [2026-11-27 04:54, 04:59) p1 SCHEDULED (input position 24)
+     9. B610695  B6  BOS->DEN R4 [2026-11-27 10:58, 11:03) p1 SCHEDULED (input position 27)
+    10. DL10922  DL  IAD->PHX R5 [2026-11-27 14:07, 14:12) p1 SCHEDULED (input position 28)
+  stability check (equal priorities keep input order): STABLE
+
+> SORT_ID 10
+=== SORT_ID (character-based LSD radix sort: exact lexicographic order) ===
+     1. AA10001
+     2. AA10011
+     3. AA10021
+     4. AA10031
+     5. AA10041
+     6. AA10051
+     7. AA10061
+     8. AA10071
+     9. AA10081
+    10. AA10091
+  verified non-decreasing by String.compareTo: YES
+
+> SORT_ID NUMERIC 5
+=== SORT_ID (LSD radix on numeric key = base-37 of first 12 chars, ties re-sorted by characters) ===
+     1. AA10001  key=2010251801265996413
+     2. AA10011  key=2010251803831722822
+     3. AA10021  key=2010251806397449231
+     4. AA10031  key=2010251808963175640
+     5. AA10041  key=2010251811528902049
+  verified non-decreasing by String.compareTo: YES
+
+> TRACE ON
+TRACE ON
+
+> SORT_ID 3
+  [TRACE] radix(char) pass on position 6: TEST01 AC10190 AC10460 AC10840 AC10890 AC10340 ...
+  [TRACE] radix(char) pass on position 5: AC10100 AC10800 AC10600 AC10200 AC10900 AC10300 ...
+  [TRACE] radix(char) pass on position 4: AC11000 AA10001 DL10002 UA10003 WN10004 B610005 ...
+  [TRACE] radix(char) pass on position 3: AA10001 DL10002 UA10003 WN10004 B610005 AS10006 ...
+  [TRACE] radix(char) pass on position 2: AA10001 DL10002 UA10003 WN10004 B610005 AS10006 ...
+  [TRACE] radix(char) pass on position 1: B610005 B610015 B610025 B610035 B610045 B610055 ...
+  [TRACE] radix(char) pass on position 0: AA10001 AA10011 AA10021 AA10031 AA10041 AA10051 ...
+=== SORT_ID (character-based LSD radix sort: exact lexicographic order) ===
+     1. AA10001
+     2. AA10011
+     3. AA10021
+  verified non-decreasing by String.compareTo: YES
+
+> TRACE OFF
+TRACE OFF
+
+> ANALYZE
+=== ANALYZE: disruption load per 5-minute bucket on 2026-11-27 ===
+  buckets=288  disrupted flights=1
+  non-zero buckets: b282(23:30)=1
+  Divide & conquer : buckets 282..282  = [2026-11-27 23:30, 2026-11-27 23:35)  total load = 1
+  O(n^2) reference : [282..282] sum=1   -> MATCH
+  time: D&C 571.7 us, brute force 9757.3 us  (T(n)=2T(n/2)+O(n) => O(n log n))
+  Tie rule (both algorithms): larger sum, then shorter range, then earlier start.
+
+> MATRIX 2
+=== MATRIX: origin->destination FLIGHT-COUNT matrix A (14x14, lexicographic codes) ===
+        ATL  BOS  CLT  DEN  DFW  IAD  JFK  LAS  LAX  MIA  ORD  PHX  SEA  SFO
+  ATL     0    5    4    4    8    7    5    5    8    2    6    3    7    4
+  BOS     5    0    5    8    7    8    9    5    6    6   12    6    1    4
+  CLT     5    3    0    4    8    6    5   11    7    7    2    7    5    3
+  DEN    11    1    9    0    3    7    7    5    3    3    4    7    6    6
+  DFW     2    5    5    6    0    6    4    9    1    7    5    4    4    5
+  IAD     6    4    7    5    7    0    5    7    9    4    4    4    9    8
+  JFK     8    8    2    5    8    2    0    6    5    4    8   10    2    9
+  LAS     3    3    2    7    4    7    3    0    5    3    4    3    4    4
+  LAX     7    4    7    3    4    5    4   10    0   10    3    7    5    7
+  MIA     6    3    4   10    4    4    2    7    1    0    6    7    7    5
+  ORD     2   11    6    9    7    5    3    2   10    6    0    8    9    8
+  PHX     5    3    4    8    4    2    5    9    5    4    9    0    5    5
+  SEA     4    3    3    8    5    7    6    6    3    5    8    7    0    5
+  SFO     6    6    2    6    3    6    6    5    7    7    5    2    8    0
+
+A x A = two-leg route-count proxy (entry i,j = # (flight i->k, flight k->j) pairs; NOT passengers/connections):
+        ATL  BOS  CLT  DEN  DFW  IAD  JFK  LAS  LAX  MIA  ORD  PHX  SEA  SFO
+  ATL   349  297  311  401  329  342  310  435  317  380  351  386  329  381
+  BOS   422  421  384  468  425  373  321  499  435  390  367  466  488  486
+  CLT   352  291  323  447  331  362  306  435  310  329  411  355  363  393
+  DEN   311  336  252  426  420  345  308  465  421  337  383  355  387  362
+  DFW   336  248  258  393  337  321  286  340  342  265  336  338  337  321
+  IAD   384  331  310  455  380  452  363  501  350  421  420  427  370  379
+  JFK   338  327  346  481  358  426  385  454  400  386  430  338  425  359
+  LAS   292  218  268  279  259  251  253  340  257  261  270  288  290  292
+  LAX   351  302  273  492  391  392  334  446  396  310  426  364  403  353
+  MIA   326  267  297  366  327  365  333  367  360  305  347  321  343  331
+  ORD   488  279  393  490  400  464  455  600  357  459  529  452  392  419
+  PHX   337  316  299  388  346  387  296  355  346  327  314  398  360  361
+  SEA   368  322  328  406  353  329  302  407  378  317  350  363  410  389
+  SFO   354  278  326  409  373  357  308  412  319  312  388  415  331  401
+Classical vs Strassen (cutoff=2, padded to 16): IDENTICAL   classical 620.0 us, Strassen 741.9 us
+Largest off-diagonal two-leg count: ORD -> LAS = 600
+Random correctness check (pure Strassen, cutoff=1): 1:ok 2:ok 3:ok 5:ok 7:ok 8:ok 13:ok 16:ok 17:ok 
+
+> PERFECT_HASH 157 158
+=== PERFECT_HASH (FKS) for the 20 crisis rule IDs ===
+FKS perfect hash: n=20 keys, level-1 m=20, p=1000000007, a=752288150, b=888970112
+  level-1 attempts=1, level-2 attempts (all buckets)=15
+  bucket sizes s_j: 1,2,1,1,0,2,1,1,0,2,2,1,0,0,0,1,2,0,1,2
+  storage: 20 level-1 slots + 32 level-2 slots (= sum s_j^2 = 32 <= 4n = 80) = 52 key slots,
+           plus 20 (a_j,b_j) parameter pairs; vs. n = 20 keys
+  bucket  0 (s=1, size=1, a=906631122, b=367787842): 193 
+  bucket  1 (s=2, size=4, a=487416951, b=183307336): 163 . 269 . 
+  bucket  2 (s=1, size=1, a=698470560, b=689163764): 239 
+  bucket  3 (s=1, size=1, a=692232281, b=933004089): 181 
+  bucket  5 (s=2, size=4, a=52220714, b=10810756): . 227 . 173 
+  bucket  6 (s=1, size=1, a=70634081, b=124818187): 223 
+  bucket  7 (s=1, size=1, a=918809127, b=104224161): 113 
+  bucket  9 (s=2, size=4, a=168207409, b=275117684): . 131 211 . 
+  bucket 10 (s=2, size=4, a=385125004, b=804438406): . 101 . 127 
+  bucket 11 (s=1, size=1, a=155702661, b=717173770): 283 
+  bucket 15 (s=1, size=1, a=265696114, b=693389347): 107 
+  bucket 16 (s=2, size=4, a=229825551, b=337021725): 157 . 263 . 
+  bucket 18 (s=1, size=1, a=661760547, b=82487736): 149 
+  bucket 19 (s=2, size=4, a=518678536, b=683061039): . 251 . 277 
+  Present lookups: all 20 rule IDs FOUND
+  Absent lookups : 100=absent 102=absent 108=absent 150=absent 200=absent 284=absent 0=absent 999=absent 
+  Your queries   : 157=PRESENT 158=absent 
+
+> CHECK_CONSISTENCY
+Registry/BST consistency: OK
