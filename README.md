@@ -86,5 +86,4 @@ The full outputs are in `results/scenarios_output.txt`, and the benchmarks are i
 | Classical / Strassen | O(n³) / O(n^2.807) |
 | FKS lookup | O(1) worst case; O(n) expected space |
 
-## Before submitting
-Push to GitHub and tag the interview version with `git tag interview-2026-11-28`. Disclose AI assistance in the report as the handout requires (tool, purpose, affected code).
+
